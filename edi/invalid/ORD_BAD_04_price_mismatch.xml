@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Greska: cena 799.00 ne odgovara cenovniku (850.00). Ocekivano: E109. -->
+<Order xmlns="urn:demo:edi:order:v1" version="1.0">
+  <OrderNumber>ORD-2026-000904</OrderNumber>
+  <CustomerRef>GRADNJA-01</CustomerRef>
+  <OrderDate>2026-12-29</OrderDate>
+  <RequestedDeliveryDate>2027-01-05</RequestedDeliveryDate>
+  <Currency>RSD</Currency>
+  <Lines>
+    <Line lineNo="1">
+      <ProductCode>AL-1001</ProductCode>
+      <Quantity>5</Quantity>
+      <UnitPrice>799.00</UnitPrice>
+    </Line>
+  </Lines>
+</Order>

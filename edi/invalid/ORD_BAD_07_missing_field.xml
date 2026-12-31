@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Greska: nedostaje obavezno polje <CustomerRef>. Ocekivano: E103. -->
+<Order xmlns="urn:demo:edi:order:v1" version="1.0">
+  <OrderNumber>ORD-2026-000907</OrderNumber>
+  <OrderDate>2026-12-29</OrderDate>
+  <RequestedDeliveryDate>2027-01-05</RequestedDeliveryDate>
+  <Currency>RSD</Currency>
+  <Lines>
+    <Line lineNo="1">
+      <ProductCode>AL-1006</ProductCode>
+      <Quantity>3</Quantity>
+      <UnitPrice>420.00</UnitPrice>
+    </Line>
+  </Lines>
+</Order>

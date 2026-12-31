@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Greska: rok isporuke (2026-12-20) je pre datuma porudzbine (2026-12-29). Ocekivano: E110. -->
+<Order xmlns="urn:demo:edi:order:v1" version="1.0">
+  <OrderNumber>ORD-2026-000906</OrderNumber>
+  <CustomerRef>MAJSTOR-01</CustomerRef>
+  <OrderDate>2026-12-29</OrderDate>
+  <RequestedDeliveryDate>2026-12-20</RequestedDeliveryDate>
+  <Currency>RSD</Currency>
+  <Lines>
+    <Line lineNo="1">
+      <ProductCode>AL-1006</ProductCode>
+      <Quantity>3</Quantity>
+      <UnitPrice>420.00</UnitPrice>
+    </Line>
+  </Lines>
+</Order>

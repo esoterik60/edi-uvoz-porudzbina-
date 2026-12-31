@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Order xmlns="urn:demo:edi:order:v1" version="1.0">
+  <OrderNumber>ORD-2026-000102</OrderNumber>
+  <CustomerRef>MAJSTOR-01</CustomerRef>
+  <OrderDate>2026-12-29</OrderDate>
+  <RequestedDeliveryDate>2027-01-03</RequestedDeliveryDate>
+  <Currency>RSD</Currency>
+  <Lines>
+    <Line lineNo="1">
+      <ProductCode>AL-1004</ProductCode>
+      <Quantity>1</Quantity>
+      <UnitPrice>9800.00</UnitPrice>
+    </Line>
+    <Line lineNo="2">
+      <ProductCode>AL-1009</ProductCode>
+      <Quantity>2</Quantity>
+      <UnitPrice>2400.00</UnitPrice>
+    </Line>
+    <Line lineNo="3">
+      <ProductCode>AL-1008</ProductCode>
+      <Quantity>5</Quantity>
+      <UnitPrice>350.00</UnitPrice>
+    </Line>
+  </Lines>
+</Order>

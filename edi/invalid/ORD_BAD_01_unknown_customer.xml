@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Greska: CustomerRef "NEPOSTOJI-99" nema u Odoo bazi partnera. Ocekivano: E105. -->
+<Order xmlns="urn:demo:edi:order:v1" version="1.0">
+  <OrderNumber>ORD-2026-000901</OrderNumber>
+  <CustomerRef>NEPOSTOJI-99</CustomerRef>
+  <OrderDate>2026-12-29</OrderDate>
+  <RequestedDeliveryDate>2027-01-05</RequestedDeliveryDate>
+  <Currency>RSD</Currency>
+  <Lines>
+    <Line lineNo="1">
+      <ProductCode>AL-1001</ProductCode>
+      <Quantity>2</Quantity>
+      <UnitPrice>850.00</UnitPrice>
+    </Line>
+  </Lines>
+</Order>

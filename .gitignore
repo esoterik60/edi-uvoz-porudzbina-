@@ -1,0 +1,12 @@
+node_modules/
+data/
+logs/
+*.db
+*.sqlite
+npm-install.log
+test-run.log
+test-svc.log
+newman.log
+tests/selenium/target/
+.idea/
+.vscode/

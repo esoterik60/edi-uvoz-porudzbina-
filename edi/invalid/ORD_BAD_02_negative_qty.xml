@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Greska: kolicina je negativna (-3). Ocekivano: E108. -->
+<Order xmlns="urn:demo:edi:order:v1" version="1.0">
+  <OrderNumber>ORD-2026-000902</OrderNumber>
+  <CustomerRef>MAJSTOR-01</CustomerRef>
+  <OrderDate>2026-12-29</OrderDate>
+  <RequestedDeliveryDate>2027-01-05</RequestedDeliveryDate>
+  <Currency>RSD</Currency>
+  <Lines>
+    <Line lineNo="1">
+      <ProductCode>AL-1002</ProductCode>
+      <Quantity>-3</Quantity>
+      <UnitPrice>1200.00</UnitPrice>
+    </Line>
+  </Lines>
+</Order>

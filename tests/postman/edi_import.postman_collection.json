@@ -1,0 +1,488 @@
+{
+  "info": {
+    "name": "EDI uvoz porudzbina - API testovi",
+    "description": "Kolekcija testira HTTP servis za uvoz (POST /api/import, GET /api/orders/:broj). Pokrece se protiv mock Odoo okruzenja preko npm run test:api (tests/api/run_newman.mjs).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "TC-API-01 Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('status je ok', () => pm.expect(pm.response.json().status).to.eql('ok'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC-API-02 Uvoz ispravne porudzbine ORD-2026-000101",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/xml",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Order xmlns=\"urn:demo:edi:order:v1\" version=\"1.0\">\n  <OrderNumber>ORD-2026-000101</OrderNumber>\n  <CustomerRef>GRADNJA-01</CustomerRef>\n  <OrderDate>2026-12-28</OrderDate>\n  <RequestedDeliveryDate>2027-01-05</RequestedDeliveryDate>\n  <Currency>RSD</Currency>\n  <Note>Isporuka na gradiliste, ulaz sa severne strane.</Note>\n  <Lines>\n    <Line lineNo=\"1\">\n      <ProductCode>AL-1001</ProductCode>\n      <Quantity>10</Quantity>\n      <UnitPrice>850.00</UnitPrice>\n    </Line>\n    <Line lineNo=\"2\">\n      <ProductCode>AL-1002</ProductCode>\n      <Quantity>4</Quantity>\n      <UnitPrice>1200.00</UnitPrice>\n    </Line>\n    <Line lineNo=\"3\">\n      <ProductCode>AL-1006</ProductCode>\n      <Quantity>6</Quantity>\n      <UnitPrice>420.00</UnitPrice>\n    </Line>\n  </Lines>\n</Order>",
+          "options": {
+            "raw": {
+              "language": "xml"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/import"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 201', () => pm.response.to.have.status(201));",
+              "const body = pm.response.json();",
+              "pm.test('Porudzbina je uvezena', () => pm.expect(body.status).to.eql('imported'));",
+              "pm.test('Broj porudzbine', () => pm.expect(body.orderNumber).to.eql('ORD-2026-000101'));",
+              "pm.test('Status u Odoo je sale', () => pm.expect(body.state).to.eql('sale'));",
+              "pm.test('Ukupno bez PDV je 15820', () => pm.expect(body.total).to.eql(15820));",
+              "pm.test('Email je poslat', () => pm.expect(body.emailSent).to.eql(true));",
+              "pm.test('Odoo ID je broj', () => pm.expect(body.odooOrderId).to.be.a('number'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC-API-03 Dohvat uvezene porudzbine sa stavkama",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/orders/ORD-2026-000101"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('Status je sale', () => pm.expect(body.state).to.eql('sale'));",
+              "pm.test('Kupac je Gradnja Invest', () => pm.expect(body.customer).to.eql('Gradnja Invest d.o.o.'));",
+              "pm.test('Ukupno bez PDV je 15820', () => pm.expect(body.amountUntaxed).to.eql(15820));",
+              "pm.test('PDV 20% je 3164', () => pm.expect(body.amountTax).to.eql(3164));",
+              "pm.test('Ukupno sa PDV je 18984', () => pm.expect(body.total).to.eql(18984));",
+              "pm.test('Porudzbina ima 3 stavke', () => pm.expect(body.lines).to.have.lengthOf(3));",
+              "pm.test('Prva stavka: 10 x 850 = 8500', () => { pm.expect(body.lines[0].quantity).to.eql(10); pm.expect(body.lines[0].unitPrice).to.eql(850); pm.expect(body.lines[0].subtotal).to.eql(8500); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC-API-04 Duplikat iste porudzbine",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/xml",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Order xmlns=\"urn:demo:edi:order:v1\" version=\"1.0\">\n  <OrderNumber>ORD-2026-000101</OrderNumber>\n  <CustomerRef>GRADNJA-01</CustomerRef>\n  <OrderDate>2026-12-28</OrderDate>\n  <RequestedDeliveryDate>2027-01-05</RequestedDeliveryDate>\n  <Currency>RSD</Currency>\n  <Note>Isporuka na gradiliste, ulaz sa severne strane.</Note>\n  <Lines>\n    <Line lineNo=\"1\">\n      <ProductCode>AL-1001</ProductCode>\n      <Quantity>10</Quantity>\n      <UnitPrice>850.00</UnitPrice>\n    </Line>\n    <Line lineNo=\"2\">\n      <ProductCode>AL-1002</ProductCode>\n      <Quantity>4</Quantity>\n      <UnitPrice>1200.00</UnitPrice>\n    </Line>\n    <Line lineNo=\"3\">\n      <ProductCode>AL-1006</ProductCode>\n      <Quantity>6</Quantity>\n      <UnitPrice>420.00</UnitPrice>\n    </Line>\n  </Lines>\n</Order>",
+          "options": {
+            "raw": {
+              "language": "xml"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/import"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 409', () => pm.response.to.have.status(409));",
+              "const body = pm.response.json();",
+              "pm.test('Kod greske E112', () => pm.expect(body.errors.map((e) => e.code)).to.include('E112'));",
+              "pm.test('Nema kreirane porudzbine', () => pm.expect(body.status).to.not.eql('imported'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC-API-05 Nepoznat kupac",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/xml",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!-- Greska: CustomerRef \"NEPOSTOJI-99\" nema u Odoo bazi partnera. Ocekivano: E105. -->\n<Order xmlns=\"urn:demo:edi:order:v1\" version=\"1.0\">\n  <OrderNumber>ORD-2026-000901</OrderNumber>\n  <CustomerRef>NEPOSTOJI-99</CustomerRef>\n  <OrderDate>2026-12-29</OrderDate>\n  <RequestedDeliveryDate>2027-01-05</RequestedDeliveryDate>\n  <Currency>RSD</Currency>\n  <Lines>\n    <Line lineNo=\"1\">\n      <ProductCode>AL-1001</ProductCode>\n      <Quantity>2</Quantity>\n      <UnitPrice>850.00</UnitPrice>\n    </Line>\n  </Lines>\n</Order>",
+          "options": {
+            "raw": {
+              "language": "xml"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/import"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 422', () => pm.response.to.have.status(422));",
+              "const body = pm.response.json();",
+              "pm.test('Kod greske E105', () => pm.expect(body.errors.map((e) => e.code)).to.include('E105'));",
+              "pm.test('Nema kreirane porudzbine', () => pm.expect(body.status).to.not.eql('imported'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC-API-06 Negativna kolicina",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/xml",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!-- Greska: kolicina je negativna (-3). Ocekivano: E108. -->\n<Order xmlns=\"urn:demo:edi:order:v1\" version=\"1.0\">\n  <OrderNumber>ORD-2026-000902</OrderNumber>\n  <CustomerRef>MAJSTOR-01</CustomerRef>\n  <OrderDate>2026-12-29</OrderDate>\n  <RequestedDeliveryDate>2027-01-05</RequestedDeliveryDate>\n  <Currency>RSD</Currency>\n  <Lines>\n    <Line lineNo=\"1\">\n      <ProductCode>AL-1002</ProductCode>\n      <Quantity>-3</Quantity>\n      <UnitPrice>1200.00</UnitPrice>\n    </Line>\n  </Lines>\n</Order>",
+          "options": {
+            "raw": {
+              "language": "xml"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/import"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 422', () => pm.response.to.have.status(422));",
+              "const body = pm.response.json();",
+              "pm.test('Kod greske E108', () => pm.expect(body.errors.map((e) => e.code)).to.include('E108'));",
+              "pm.test('Nema kreirane porudzbine', () => pm.expect(body.status).to.not.eql('imported'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC-API-07 Neispravan XML",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/xml",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!-- Greska: XML nije ispravan, element <Lines> nije zatvoren. Ocekivano: E101. -->\n<Order xmlns=\"urn:demo:edi:order:v1\" version=\"1.0\">\n  <OrderNumber>ORD-2026-000905</OrderNumber>\n  <CustomerRef>GRADNJA-01</CustomerRef>\n  <OrderDate>2026-12-29</OrderDate>\n  <RequestedDeliveryDate>2027-01-05</RequestedDeliveryDate>\n  <Currency>RSD</Currency>\n  <Lines>\n    <Line lineNo=\"1\">\n      <ProductCode>AL-1001</ProductCode>\n      <Quantity>2</Quantity>\n      <UnitPrice>850.00</UnitPrice>\n    </Line>\n</Order>",
+          "options": {
+            "raw": {
+              "language": "xml"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/import"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 400', () => pm.response.to.have.status(400));",
+              "const body = pm.response.json();",
+              "pm.test('Kod greske E101', () => pm.expect(body.errors.map((e) => e.code)).to.include('E101'));",
+              "pm.test('Nema kreirane porudzbine', () => pm.expect(body.status).to.not.eql('imported'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC-API-08 Nedostaje CustomerRef",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/xml",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!-- Greska: nedostaje obavezno polje <CustomerRef>. Ocekivano: E103. -->\n<Order xmlns=\"urn:demo:edi:order:v1\" version=\"1.0\">\n  <OrderNumber>ORD-2026-000907</OrderNumber>\n  <OrderDate>2026-12-29</OrderDate>\n  <RequestedDeliveryDate>2027-01-05</RequestedDeliveryDate>\n  <Currency>RSD</Currency>\n  <Lines>\n    <Line lineNo=\"1\">\n      <ProductCode>AL-1006</ProductCode>\n      <Quantity>3</Quantity>\n      <UnitPrice>420.00</UnitPrice>\n    </Line>\n  </Lines>\n</Order>",
+          "options": {
+            "raw": {
+              "language": "xml"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/import"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 422', () => pm.response.to.have.status(422));",
+              "const body = pm.response.json();",
+              "pm.test('Kod greske E103', () => pm.expect(body.errors.map((e) => e.code)).to.include('E103'));",
+              "pm.test('Nema kreirane porudzbine', () => pm.expect(body.status).to.not.eql('imported'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC-API-09 Cena ne odgovara cenovniku",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/xml",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!-- Greska: cena 799.00 ne odgovara cenovniku (850.00). Ocekivano: E109. -->\n<Order xmlns=\"urn:demo:edi:order:v1\" version=\"1.0\">\n  <OrderNumber>ORD-2026-000904</OrderNumber>\n  <CustomerRef>GRADNJA-01</CustomerRef>\n  <OrderDate>2026-12-29</OrderDate>\n  <RequestedDeliveryDate>2027-01-05</RequestedDeliveryDate>\n  <Currency>RSD</Currency>\n  <Lines>\n    <Line lineNo=\"1\">\n      <ProductCode>AL-1001</ProductCode>\n      <Quantity>5</Quantity>\n      <UnitPrice>799.00</UnitPrice>\n    </Line>\n  </Lines>\n</Order>",
+          "options": {
+            "raw": {
+              "language": "xml"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/import"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 422', () => pm.response.to.have.status(422));",
+              "const body = pm.response.json();",
+              "pm.test('Kod greske E109', () => pm.expect(body.errors.map((e) => e.code)).to.include('E109'));",
+              "pm.test('Nema kreirane porudzbine', () => pm.expect(body.status).to.not.eql('imported'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC-API-10 Nepoznat proizvod",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/xml",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!-- Greska: proizvod AL-9999 ne postoji. Ocekivano: E107. -->\n<Order xmlns=\"urn:demo:edi:order:v1\" version=\"1.0\">\n  <OrderNumber>ORD-2026-000903</OrderNumber>\n  <CustomerRef>URADISAM-01</CustomerRef>\n  <OrderDate>2026-12-29</OrderDate>\n  <RequestedDeliveryDate>2027-01-05</RequestedDeliveryDate>\n  <Currency>RSD</Currency>\n  <Lines>\n    <Line lineNo=\"1\">\n      <ProductCode>AL-9999</ProductCode>\n      <Quantity>1</Quantity>\n      <UnitPrice>500.00</UnitPrice>\n    </Line>\n  </Lines>\n</Order>",
+          "options": {
+            "raw": {
+              "language": "xml"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/import"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 422', () => pm.response.to.have.status(422));",
+              "const body = pm.response.json();",
+              "pm.test('Kod greske E107', () => pm.expect(body.errors.map((e) => e.code)).to.include('E107'));",
+              "pm.test('Nema kreirane porudzbine', () => pm.expect(body.status).to.not.eql('imported'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC-API-11 Rok isporuke pre porudzbine",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/xml",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!-- Greska: rok isporuke (2026-12-20) je pre datuma porudzbine (2026-12-29). Ocekivano: E110. -->\n<Order xmlns=\"urn:demo:edi:order:v1\" version=\"1.0\">\n  <OrderNumber>ORD-2026-000906</OrderNumber>\n  <CustomerRef>MAJSTOR-01</CustomerRef>\n  <OrderDate>2026-12-29</OrderDate>\n  <RequestedDeliveryDate>2026-12-20</RequestedDeliveryDate>\n  <Currency>RSD</Currency>\n  <Lines>\n    <Line lineNo=\"1\">\n      <ProductCode>AL-1006</ProductCode>\n      <Quantity>3</Quantity>\n      <UnitPrice>420.00</UnitPrice>\n    </Line>\n  </Lines>\n</Order>",
+          "options": {
+            "raw": {
+              "language": "xml"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/import"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 422', () => pm.response.to.have.status(422));",
+              "const body = pm.response.json();",
+              "pm.test('Kod greske E110', () => pm.expect(body.errors.map((e) => e.code)).to.include('E110'));",
+              "pm.test('Nema kreirane porudzbine', () => pm.expect(body.status).to.not.eql('imported'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC-API-12 Nepodrzana verzija formata 2.0",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/xml",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Order xmlns=\"urn:demo:edi:order:v1\" version=\"2.0\">\n  <OrderNumber>ORD-2026-000801</OrderNumber>\n  <CustomerRef>MAJSTOR-01</CustomerRef>\n  <OrderDate>2026-12-29</OrderDate>\n  <RequestedDeliveryDate>2027-01-03</RequestedDeliveryDate>\n  <Currency>RSD</Currency>\n  <Lines>\n    <Line lineNo=\"1\">\n      <ProductCode>AL-1004</ProductCode>\n      <Quantity>1</Quantity>\n      <UnitPrice>9800.00</UnitPrice>\n    </Line>\n    <Line lineNo=\"2\">\n      <ProductCode>AL-1009</ProductCode>\n      <Quantity>2</Quantity>\n      <UnitPrice>2400.00</UnitPrice>\n    </Line>\n    <Line lineNo=\"3\">\n      <ProductCode>AL-1008</ProductCode>\n      <Quantity>5</Quantity>\n      <UnitPrice>350.00</UnitPrice>\n    </Line>\n  </Lines>\n</Order>",
+          "options": {
+            "raw": {
+              "language": "xml"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/import"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 422', () => pm.response.to.have.status(422));",
+              "const body = pm.response.json();",
+              "pm.test('Kod greske E102', () => pm.expect(body.errors.map((e) => e.code)).to.include('E102'));",
+              "pm.test('Nema kreirane porudzbine', () => pm.expect(body.status).to.not.eql('imported'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC-API-13 Dohvat nepostojece porudzbine",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/orders/ORD-2026-999999"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 404', () => pm.response.to.have.status(404));",
+              "pm.test('Greska not_found', () => pm.expect(pm.response.json().error).to.eql('not_found'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC-API-14 Ispravna porudzbina posle odbijenih fajlova",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/xml",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Order xmlns=\"urn:demo:edi:order:v1\" version=\"1.0\">\n  <OrderNumber>ORD-2026-000102</OrderNumber>\n  <CustomerRef>MAJSTOR-01</CustomerRef>\n  <OrderDate>2026-12-29</OrderDate>\n  <RequestedDeliveryDate>2027-01-03</RequestedDeliveryDate>\n  <Currency>RSD</Currency>\n  <Lines>\n    <Line lineNo=\"1\">\n      <ProductCode>AL-1004</ProductCode>\n      <Quantity>1</Quantity>\n      <UnitPrice>9800.00</UnitPrice>\n    </Line>\n    <Line lineNo=\"2\">\n      <ProductCode>AL-1009</ProductCode>\n      <Quantity>2</Quantity>\n      <UnitPrice>2400.00</UnitPrice>\n    </Line>\n    <Line lineNo=\"3\">\n      <ProductCode>AL-1008</ProductCode>\n      <Quantity>5</Quantity>\n      <UnitPrice>350.00</UnitPrice>\n    </Line>\n  </Lines>\n</Order>",
+          "options": {
+            "raw": {
+              "language": "xml"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/import"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 201', () => pm.response.to.have.status(201));",
+              "const body = pm.response.json();",
+              "pm.test('Broj porudzbine', () => pm.expect(body.orderNumber).to.eql('ORD-2026-000102'));",
+              "pm.test('Ukupno bez PDV je 16350', () => pm.expect(body.total).to.eql(16350));",
+              "pm.test('Status u Odoo je sale', () => pm.expect(body.state).to.eql('sale'));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

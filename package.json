@@ -1,0 +1,21 @@
+{
+  "name": "edi-uvoz-porudzbina",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Demo projekat: uvoz EDI porudzbina (XML) u Odoo Community preko JSON-2 API-ja, sa testovima i dokumentacijom",
+  "type": "module",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "mock": "node src/server.js",
+    "import": "node src/cli.js --mock --inbox edi/valid --db data/mirror.db --log logs/import.log",
+    "test": "node --test tests/importer.test.mjs tests/service.test.mjs && node tests/sql/run_sql_checks.mjs",
+    "test:api": "node tests/api/run_newman.mjs",
+    "benchmark": "node scripts/benchmark.mjs",
+    "make:batch": "node scripts/make_batch.mjs"
+  },
+  "devDependencies": {
+    "newman": "^6.2.1"
+  }
+}

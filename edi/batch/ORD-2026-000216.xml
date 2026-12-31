@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Order xmlns="urn:demo:edi:order:v1" version="1.0">
+  <OrderNumber>ORD-2026-000216</OrderNumber>
+  <CustomerRef>GRADNJA-01</CustomerRef>
+  <OrderDate>2026-12-31</OrderDate>
+  <RequestedDeliveryDate>2027-01-03</RequestedDeliveryDate>
+  <Currency>RSD</Currency>
+  <Lines>
+    <Line lineNo="1">
+      <ProductCode>AL-1006</ProductCode>
+      <Quantity>4</Quantity>
+      <UnitPrice>420.00</UnitPrice>
+    </Line>
+    <Line lineNo="2">
+      <ProductCode>AL-1008</ProductCode>
+      <Quantity>8</Quantity>
+      <UnitPrice>350.00</UnitPrice>
+    </Line>
+  </Lines>
+</Order>

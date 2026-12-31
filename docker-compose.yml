@@ -1,0 +1,40 @@
+# Odoo 19 Community + PostgreSQL 16 za demo.
+# Pokretanje: docker compose up -d   (Odoo na http://127.0.0.1:8069, baza odoo / odoo / odoo)
+services:
+  db:
+    image: postgres:16
+    container_name: edi-odoo-db
+    environment:
+      POSTGRES_DB: odoo
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: odoo
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - odoo-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U odoo -d odoo"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  odoo:
+    image: odoo:19.0
+    container_name: edi-odoo
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8069:8069"
+    environment:
+      HOST: db
+      USER: odoo
+      PASSWORD: odoo
+    volumes:
+      - odoo-web-data:/var/lib/odoo
+      - ./config/odoo.conf:/etc/odoo/odoo.conf:ro
+      - ./edi:/mnt/edi:ro
+
+volumes:
+  odoo-db-data:
+  odoo-web-data:

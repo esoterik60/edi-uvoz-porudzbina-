@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Order xmlns="urn:demo:edi:order:v1" version="1.0">
+  <OrderNumber>ORD-2026-000103</OrderNumber>
+  <CustomerRef>URADISAM-01</CustomerRef>
+  <OrderDate>2026-12-30</OrderDate>
+  <RequestedDeliveryDate>2027-01-08</RequestedDeliveryDate>
+  <Currency>RSD</Currency>
+  <Lines>
+    <Line lineNo="1">
+      <ProductCode>AL-1005</ProductCode>
+      <Quantity>2</Quantity>
+      <UnitPrice>11200.00</UnitPrice>
+    </Line>
+    <Line lineNo="2">
+      <ProductCode>AL-1007</ProductCode>
+      <Quantity>3</Quantity>
+      <UnitPrice>1100.00</UnitPrice>
+    </Line>
+    <Line lineNo="3">
+      <ProductCode>AL-1010</ProductCode>
+      <Quantity>4</Quantity>
+      <UnitPrice>1600.00</UnitPrice>
+    </Line>
+    <Line lineNo="4">
+      <ProductCode>AL-1003</ProductCode>
+      <Quantity>2</Quantity>
+      <UnitPrice>1450.00</UnitPrice>
+    </Line>
+  </Lines>
+</Order>
